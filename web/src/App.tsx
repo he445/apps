@@ -11,6 +11,7 @@ import { Toaster } from 'sonner';
 // guards below stay static imports — they are small and live in this same file, so
 // they would not get a separate chunk anyway.
 const Login = lazy(() => import('./pages/Login'));
+const Demo = lazy(() => import('./pages/Demo'));
 const SignUp = lazy(() => import('./pages/SignUp'));
 const ForgotPassword = lazy(() => import('./pages/ForgotPassword'));
 const PrivacyPolicy = lazy(() => import('./pages/PrivacyPolicy'));
@@ -134,6 +135,7 @@ export default function App() {
                 visitor to their dashboard, and someone already using the app has to be
                 able to read what they agreed to. */}
             <Route path="/privacidade" element={<PrivacyPolicy />} />
+            <Route path="/demo" element={<Demo />} />
 
             {/* PRIVATE / COMMON ROUTES */}
             <Route path="/profile" element={<PrivateRoute><Profile /></PrivateRoute>} />

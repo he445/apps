@@ -215,12 +215,12 @@ export default function PatientDetail() {
               ) : (
                 <div className="h-80 w-full pr-4">
                   <ResponsiveContainer width="100%" height="100%">
-                    <LineChart data={chartData}>
+                    <LineChart data={chartData} margin={{ top: 4, right: 12, bottom: 0, left: 0 }}>
                       <CartesianGrid strokeDasharray="3 3" stroke="#6D736E/10" />
                       <XAxis dataKey="Data" tick={{ fontSize: 11, fill: '#6D736E' }} />
-                      <YAxis domain={[1, 5]} tick={{ fontSize: 11, fill: '#6D736E' }} />
+                      <YAxis domain={[1, 5]} ticks={[1, 2, 3, 4, 5]} width={28} tick={{ fontSize: 11, fill: '#6D736E' }} />
                       <Tooltip />
-                      <Legend verticalAlign="top" height={36} iconType="circle" />
+                      <Legend verticalAlign="top" iconType="circle" wrapperStyle={{ paddingBottom: 12, fontSize: 13, lineHeight: '20px' }} />
                       <Line 
                         type="monotone" 
                         dataKey="Humor" 

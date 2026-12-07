@@ -14,6 +14,8 @@ export interface User {
   crp?: string;
   pixKey?: string;
   sessionPrice?: number;
+  /** Public demo account (see /demo): data is fictitious and rebuilt daily. */
+  isDemo?: boolean;
   cancelLimitHours?: number;
 }
 

@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
 import { Link } from 'react-router-dom';
+import { Sparkles } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
 import { Logo } from '../components/Logo';
 import { Button, Input, Card } from '../components/UI';
@@ -105,6 +106,29 @@ export default function Login() {
                 Cadastre-se aqui
               </Link>
             </p>
+          </div>
+        </Card>
+
+        {/* One-click demo: ready-made data, no sign-up (see /demo). */}
+        <Card className="shadow-sm border border-[#C16E59]/20">
+          <div className="flex flex-col gap-4">
+            <div className="flex items-start gap-3">
+              <Sparkles className="h-5 w-5 text-[#C16E59] shrink-0 mt-0.5" aria-hidden="true" />
+              <div>
+                <p className="text-sm font-bold text-[#2C332D]">Quer só conhecer o Ojanuan?</p>
+                <p className="text-sm text-[#6D736E]">
+                  Entre na demonstração, sem cadastro, com dados fictícios já preenchidos.
+                </p>
+              </div>
+            </div>
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <Link to="/demo?perfil=psicologa">
+                <Button variant="primary" className="w-full">Ver como psicóloga</Button>
+              </Link>
+              <Link to="/demo?perfil=paciente">
+                <Button variant="secondary" className="w-full">Ver como paciente</Button>
+              </Link>
+            </div>
           </div>
         </Card>
 

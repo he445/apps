@@ -7,6 +7,7 @@ import { CurrentUser, JwtUser } from '../common/auth';
 import { APP_TIMEZONE, dayRangeInAppTimezone, isIsoWithOffset } from '../common/time';
 import { PrismaService } from '../common/prisma.service';
 import { EncryptionService } from '../common/encryption.service';
+import { assertNotDemo } from '../common/demo';
 
 /**
  * Payload limits. These mirror the column widths in `schema.prisma`: validating here
@@ -241,6 +242,7 @@ class DashboardService {
 
   async connectPatientToInvitation(user: JwtUser, token: string) {
     if (user.role !== Role.PATIENT) throw new ForbiddenException('Apenas pacientes podem aceitar convites.');
+    assertNotDemo(user.email, 'trocar de profissional');
 
     const normalizedToken = token?.trim();
     if (!normalizedToken) throw new BadRequestException('Informe o código do convite.');
@@ -498,12 +500,14 @@ class AssessmentsService {
 
   async list(user: JwtUser, patientId: string) {
     if (user.sub !== patientId) await this.access.pair(user, patientId);
+    // Newest N, then flipped to oldest-first for the charts. Ordering ascending with
+    // `take` returned the FIRST 90 ever, so after three months the chart froze.
     const assessments = await this.prisma.selfAssessment.findMany({
       where: { patientId },
-      orderBy: { createdAt: 'asc' },
+      orderBy: { createdAt: 'desc' },
       take: ASSESSMENT_HISTORY_DAYS,
     });
-    return assessments.map((assessment) => this.toResponse(assessment));
+    return assessments.reverse().map((assessment) => this.toResponse(assessment));
   }
 
   /**

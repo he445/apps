@@ -8,6 +8,7 @@ interface AuthContextType {
   loading: boolean;
   login: (email: string, password: string) => Promise<void>;
   register: (data: any) => Promise<void>;
+  enterDemo: (role: DemoRole) => Promise<User>;
   logout: () => void;
   updateProfile: (data: any) => Promise<void>;
   acceptPrivacyPolicy: () => Promise<void>;
@@ -19,7 +20,13 @@ interface AuthContextType {
   isPatient: boolean;
   isAdmin: boolean;
   isImpersonated: boolean;
+  isDemo: boolean;
 }
+
+export type DemoRole = 'PROFESSIONAL' | 'PATIENT';
+
+/** Demo accounts live on this reserved domain (api/src/common/demo.ts). */
+const DEMO_EMAIL_SUFFIX = '@demo.ojanuan.app';
 
 const AuthContext = createContext<AuthContextType | undefined>(undefined);
 const STORAGE_KEYS = {
@@ -108,6 +115,20 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
     } finally {
       setLoading(false);
     }
+  };
+
+  /**
+   * Opens a session on the public demo account. Replaces whatever session this tab
+   * had: the demo is meant to be entered from a link, in a fresh tab.
+   */
+  const enterDemo = async (role: DemoRole) => {
+    const response = await api.post('/auth/demo', { role });
+    const { token: receivedToken, user: receivedUser } = response.data;
+    const demoUser: User = { ...receivedUser, isDemo: true };
+    writeStoredSession(receivedToken, demoUser);
+    setToken(receivedToken);
+    setUser(demoUser);
+    return demoUser;
   };
 
   const logout = () => {
@@ -222,6 +243,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
   const isProfessional = user?.role === 'PROFESSIONAL';
   const isPatient = user?.role === 'PATIENT';
   const isAdmin = user?.role === 'ADMIN';
+  const isDemo = !!user?.isDemo || !!user?.email?.toLowerCase().endsWith(DEMO_EMAIL_SUFFIX);
   const isImpersonated = !!user?.isImpersonated || (typeof window !== 'undefined' && !!window.sessionStorage.getItem(STORAGE_KEYS.adminToken));
 
   return (
@@ -232,6 +254,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
         loading,
         login,
         register,
+        enterDemo,
         logout,
         updateProfile,
         acceptPrivacyPolicy,
@@ -243,6 +266,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
         isPatient,
         isAdmin,
         isImpersonated,
+        isDemo,
       }}
     >
       {children}

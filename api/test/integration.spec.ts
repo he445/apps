@@ -452,6 +452,62 @@ async function runIntegrationSuite() {
       }
     });
 
+    // 29b. Demonstração pública
+    let demoProToken = '';
+    let demoPatientToken = '';
+    await testStep('POST /auth/demo (psicóloga e paciente com dados prontos)', async () => {
+      const proRes = await fetch(`${API_BASE}/auth/demo`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ role: 'PROFESSIONAL' }),
+      });
+      const pro: any = await proRes.json();
+      if (proRes.status !== 200 || pro.user?.role !== 'PROFESSIONAL' || !pro.token) throw new Error(`Status ${proRes.status}`);
+      demoProToken = pro.token;
+
+      const patRes = await fetch(`${API_BASE}/auth/demo`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ role: 'PATIENT' }),
+      });
+      const pat: any = await patRes.json();
+      if (patRes.status !== 200 || pat.user?.role !== 'PATIENT') throw new Error(`Status ${patRes.status}`);
+      demoPatientToken = pat.token;
+
+      const list: any = await (await fetch(`${API_BASE}/care/professional/patients`, {
+        headers: { Authorization: `Bearer ${demoProToken}` },
+      })).json();
+      if (!Array.isArray(list.patients) || list.patients.length < 4) throw new Error('Demo sem pacientes vinculados.');
+
+      const history: any = await (await fetch(`${API_BASE}/assessments/${pat.user.id}`, {
+        headers: { Authorization: `Bearer ${demoProToken}` },
+      })).json();
+      if (!Array.isArray(history) || history.length < 20) throw new Error('Demo sem histórico de autoavaliações.');
+    });
+
+    await testStep('Demo: ações destrutivas e domínio reservado são bloqueados', async () => {
+      const profile = await fetch(`${API_BASE}/users/profile`, {
+        method: 'PUT',
+        headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${demoPatientToken}` },
+        body: JSON.stringify({ name: 'Outro Nome' }),
+      });
+      if (profile.status !== 403) throw new Error(`Editar perfil retornou ${profile.status}`);
+
+      const erase = await fetch(`${API_BASE}/users/me`, {
+        method: 'DELETE',
+        headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${demoProToken}` },
+        body: JSON.stringify({ password: 'qualquer' }),
+      });
+      if (erase.status !== 403) throw new Error(`Excluir conta retornou ${erase.status}`);
+
+      const register = await fetch(`${API_BASE}/auth/register`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ name: 'Intruso', email: `x${timestamp}@demo.ojanuan.app`, password, role: 'PATIENT', acceptedPrivacyPolicy: true }),
+      });
+      if (register.status !== 403) throw new Error(`Cadastro no domínio da demo retornou ${register.status}`);
+    });
+
     // 30. Limpeza Segura da Sandbox
     await testStep('DELETE /admin/sandbox/clean (Limpeza Blindada de Testes)', async () => {
       const res = await fetch(`${API_BASE}/admin/sandbox/clean`, {

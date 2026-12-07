@@ -7,6 +7,7 @@ import { CurrentUser, JwtUser } from '../common/auth';
 import { EncryptionService } from '../common/encryption.service';
 import { PrismaService } from '../common/prisma.service';
 import { CURRENT_PRIVACY_POLICY_VERSION } from '../auth/auth.module';
+import { assertNotDemo } from '../common/demo';
 
 class DeleteAccountDto {
   @IsString()
@@ -43,6 +44,7 @@ class UsersService {
     if (user.isImpersonated) {
       throw new ForbiddenException('Ações destrutivas (exclusão de conta) são bloqueadas no modo simulação.');
     }
+    assertNotDemo(user.email, 'excluir a conta');
     if (!passwordCheck) throw new BadRequestException('Informe sua senha para confirmar a exclusão da conta.');
     const dbUser = await this.prisma.user.findUnique({ where: { id: user.sub } });
     if (!dbUser) throw new NotFoundException('Usuário não encontrado.');
@@ -182,6 +184,7 @@ class UsersService {
   }
 
   async updateProfile(user: JwtUser, dto: UpdateProfileDto) {
+    assertNotDemo(user.email, 'editar o perfil');
     const dbUser = await this.prisma.user.findUnique({ where: { id: user.sub } });
     if (!dbUser) throw new NotFoundException('Usuário não encontrado.');
 

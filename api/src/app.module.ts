@@ -13,6 +13,7 @@ import { AuthModule } from './auth/auth.module';
 import { CareModule } from './care/care.module';
 import { UsersModule } from './users/users.module';
 import { AdminModule } from './admin/admin.module';
+import { DemoModule } from './demo/demo.module';
 
 @Controller('health')
 class HealthController { @Public() @Get() health() { return { status: 'ok', service: 'ojanuan-api' }; } }
@@ -44,6 +45,7 @@ const jwtAudience = 'ojanuan-web';
     CareModule,
     UsersModule,
     AdminModule,
+    DemoModule,
   ],
   controllers: [HealthController],
   providers: [

@@ -5,6 +5,7 @@ import { api } from '../services/api';
 import { toast } from 'sonner';
 import { Logo } from './Logo';
 import { GhostBar } from './GhostBar';
+import { DemoBar } from './DemoBar';
 import { 
   Users, 
   DollarSign, 
@@ -174,6 +175,7 @@ export const LayoutBase: React.FC<LayoutBaseProps> = ({ children }) => {
   return (
     <div className="min-h-screen bg-[#F9F8F4] flex flex-col antialiased">
       <GhostBar />
+      <DemoBar />
       <div className="flex flex-1 relative min-h-0">
         
         {/* --- DESKTOP SIDEBAR (FOR ALL ROLES ON SCREENS >= 768px) --- */}

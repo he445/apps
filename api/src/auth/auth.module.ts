@@ -8,6 +8,7 @@ import * as bcrypt from 'bcrypt';
 import { Equals, IsBoolean, IsEmail, IsEnum, IsNotEmpty, IsOptional, IsString, MinLength } from 'class-validator';
 import { PrismaModule, PrismaService } from '../common/prisma.service';
 import { Public } from '../common/auth';
+import { isDemoEmail } from '../common/demo';
 
 /**
  * Version of the privacy policy currently in force. Recorded on the account at sign-up
@@ -60,6 +61,11 @@ class AuthService {
     // (seed/CLI); accepting that role on the public route would be privilege escalation.
     if (dto.role === Role.ADMIN) {
       throw new ForbiddenException('Contas administrativas não podem ser criadas pelo cadastro público.');
+    }
+
+    // The demo domain is reserved for the public demo accounts (common/demo.ts).
+    if (isDemoEmail(dto.email)) {
+      throw new ForbiddenException('Este domínio de e-mail é reservado para a demonstração.');
     }
 
     const inviteCode = dto.inviteToken || dto.token;
